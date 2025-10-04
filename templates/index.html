@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validador de CURP - Análisis Sintáctico</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="logo">🇲🇽</div>
+                <div>
+                    <h1>Validador de CURP</h1>
+                    <p>Análisis Léxico, Sintáctico y Semántico con Gramática BNF</p>
+                </div>
+            </div>
+            <div class="header-stats">
+                <div class="stat-card">
+                    <span class="stat-icon">📊</span>
+                    <div>
+                        <div class="stat-value" id="totalValidaciones">0</div>
+                        <div class="stat-label">Validaciones</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-icon">💾</span>
+                    <div>
+                        <div class="stat-value" id="totalCache">0</div>
+                        <div class="stat-label">En Caché</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="cambiarTab('validar')">
+                🔍 Validar CURP
+            </button>
+            <button class="tab-btn" onclick="cambiarTab('generar')">
+                ✨ Generar CURP
+            </button>
+            <button class="tab-btn" onclick="cambiarTab('cache')">
+                💾 Memoria Virtual
+            </button>
+        </div>
+
+        <!-- Tab: Validar CURP -->
+        <div id="tab-validar" class="tab-content active">
+            <section class="card">
+                <div class="card-header">
+                    <h2>Validación de CURP</h2>
+                    <span class="badge">Gramática BNF</span>
+                </div>
+                
+                <div class="input-group">
+                    <div class="input-wrapper">
+                        <label for="curpInput">Ingresa la CURP a validar:</label>
+                        <input 
+                            type="text" 
+                            id="curpInput" 
+                            maxlength="18" 
+                            placeholder="Ejemplo: GOCR970912HCSMLB08"
+                            oninput="this.value = this.value.toUpperCase()"
+                        >
+                        <div class="input-hint">18 caracteres alfanuméricos</div>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="validarCURP()">
+                            <span class="btn-icon">✓</span>
+                            Validar Localmente
+                        </button>
+                        <button class="btn btn-secondary" onclick="consultarRENAPO()">
+                            <span class="btn-icon">🌐</span>
+                            Consultar RENAPO
+                        </button>
+                    </div>
+                </div>
+
+                <div id="resultado" class="result"></div>
+            </section>
+        </div>
+
+        <!-- Tab: Generar CURP -->
+        <div id="tab-generar" class="tab-content">
+            <section class="card">
+                <div class="card-header">
+                    <h2>Generador de CURP</h2>
+                    <span class="badge badge-info">Algorítmico</span>
+                </div>
+
+                <div class="alert alert-info">
+                    ℹ️ La CURP generada es algorítmica. Para obtener tu CURP oficial con homoclave correcta, consulta: 
+                    <a href="https://www.gob.mx/curp/" target="_blank">gob.mx/curp</a>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="apellidoPaterno">
+                            Apellido Paterno
+                            <span class="required">*</span>
+                        </label>
+                        <input type="text" id="apellidoPaterno" placeholder="García" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="apellidoMaterno">
+                            Apellido Materno
+                            <span class="required">*</span>
+                        </label>
+                        <input type="text" id="apellidoMaterno" placeholder="López" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="nombre">
+                            Nombre(s)
+                            <span class="required">*</span>
+                        </label>
+                        <input type="text" id="nombre" placeholder="Juan Carlos" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="fechaNacimiento">
+                            Fecha de Nacimiento
+                            <span class="required">*</span>
+                        </label>
+                        <input type="date" id="fechaNacimiento" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="sexo">
+                            Sexo
+                            <span class="required">*</span>
+                        </label>
+                        <select id="sexo" required>
+                            <option value="H">Hombre</option>
+                            <option value="M">Mujer</option>
+                            <option value="X">No binario</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="estado">
+                            Estado de Nacimiento
+                            <span class="required">*</span>
+                        </label>
+                        <select id="estado" required>
+                            <option value="">Selecciona...</option>
+                            <option value="AS">Aguascalientes</option>
+                            <option value="BC">Baja California</option>
+                            <option value="BS">Baja California Sur</option>
+                            <option value="CC">Campeche</option>
+                            <option value="CL">Coahuila</option>
+                            <option value="CM">Colima</option>
+                            <option value="CS">Chiapas</option>
+                            <option value="CH">Chihuahua</option>
+                            <option value="DF">Ciudad de México</option>
+                            <option value="DG">Durango</option>
+                            <option value="GT">Guanajuato</option>
+                            <option value="GR">Guerrero</option>
+                            <option value="HG">Hidalgo</option>
+                            <option value="JC">Jalisco</option>
+                            <option value="MC">México</option>
+                            <option value="MN">Michoacán</option>
+                            <option value="MS">Morelos</option>
+                            <option value="NT">Nayarit</option>
+                            <option value="NL">Nuevo León</option>
+                            <option value="OC">Oaxaca</option>
+                            <option value="PL">Puebla</option>
+                            <option value="QT">Querétaro</option>
+                            <option value="QR">Quintana Roo</option>
+                            <option value="SP">San Luis Potosí</option>
+                            <option value="SL">Sinaloa</option>
+                            <option value="SR">Sonora</option>
+                            <option value="TC">Tabasco</option>
+                            <option value="TS">Tamaulipas</option>
+                            <option value="TL">Tlaxcala</option>
+                            <option value="VZ">Veracruz</option>
+                            <option value="YN">Yucatán</option>
+                            <option value="ZS">Zacatecas</option>
+                            <option value="NE">Nacido en el Extranjero</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary btn-large" onclick="generarCURP()">
+                    <span class="btn-icon">✨</span>
+                    Generar CURP
+                </button>
+                
+                <div id="resultadoGenerar" class="result"></div>
+            </section>
+        </div>
+
+        <!-- Tab: Caché -->
+        <div id="tab-cache" class="tab-content">
+            <section class="card">
+                <div class="card-header">
+                    <h2>Memoria Virtual (Caché)</h2>
+                    <span class="badge badge-success" id="cacheCount">0 registros</span>
+                </div>
+                
+                <p class="card-description">
+                    Las CURPs validadas se almacenan temporalmente en memoria para optimizar consultas repetidas.
+                </p>
+                
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="verCache()">
+                        <span class="btn-icon">👁️</span>
+                        Ver CURPs Almacenadas
+                    </button>
+                    <button class="btn btn-danger" onclick="limpiarCache()">
+                        <span class="btn-icon">🗑️</span>
+                        Limpiar Caché
+                    </button>
+                </div>
+                
+                <div id="cacheInfo" class="result"></div>
+            </section>
+        </div>
+
+        <footer>
+            <p>Sistema de Validación de CURP | Gramática BNF Formal</p>
+            <p class="footer-links">
+                <a href="https://www.gob.mx/curp/" target="_blank">CURP Oficial</a>
+                <span>•</span>
+                <a href="https://www.gob.mx/segob/renapo" target="_blank">RENAPO</a>
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        let totalValidaciones = 0;
+
+        function cambiarTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`tab-${tab}`).classList.add('active');
+        }
+
+        async function validarCURP() {
+            const curp = document.getElementById('curpInput').value.trim();
+            const resultDiv = document.getElementById('resultado');
+            
+            if (!curp) {
+                resultDiv.innerHTML = '<div class="alert alert-error">Por favor ingresa una CURP</div>';
+                return;
+            }
+
+            resultDiv.innerHTML = '<div class="loading">Analizando CURP...</div>';
+
+            try {
+                const response = await fetch('/validar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ curp })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    totalValidaciones++;
+                    document.getElementById('totalValidaciones').textContent = totalValidaciones;
+                    actualizarCacheCount();
+                    
+                    const cached = data.cached ? '<span class="badge badge-success">Desde Caché</span>' : '<span class="badge badge-info">Análisis Nuevo</span>';
+                    let html = `<div class="result-card success">
+                        <div class="result-header">
+                            <h3>✅ CURP Válida</h3>
+                            ${cached}
+                        </div>
+                        <div class="curp-display">${data.resultado.curp}</div>`;
+                    
+                    if (data.resultado.detalles) {
+                        html += '<div class="details-list"><h4>Detalles de Validación:</h4><ul>';
+                        data.resultado.detalles.forEach(detalle => {
+                            html += `<li>✓ ${detalle}</li>`;
+                        });
+                        html += '</ul></div>';
+                    }
+
+                    if (data.resultado.info) {
+                        html += `<div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">Fecha de Nacimiento:</span>
+                                <span class="info-value">${data.resultado.info.fecha_nacimiento}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Sexo:</span>
+                                <span class="info-value">${data.resultado.info.sexo}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Estado:</span>
+                                <span class="info-value">${data.resultado.info.estado}</span>
+                            </div>
+                        </div>`;
+                    }
+                    
+                    html += '</div>';
+                    resultDiv.innerHTML = html;
+                } else {
+                    let html = `<div class="result-card error">
+                        <div class="result-header">
+                            <h3>❌ CURP No Válida</h3>
+                        </div>`;
+                    if (data.detalles) {
+                        html += '<div class="details-list"><h4>Errores encontrados:</h4><ul>';
+                        data.detalles.forEach(error => {
+                            html += `<li>✗ ${error}</li>`;
+                        });
+                        html += '</ul></div>';
+                    }
+                    html += '</div>';
+                    resultDiv.innerHTML = html;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="alert alert-error">Error de conexión: ${error.message}</div>`;
+            }
+        }
+
+        async function consultarRENAPO() {
+            const curp = document.getElementById('curpInput').value.trim();
+            const resultDiv = document.getElementById('resultado');
+            
+            if (!curp) {
+                resultDiv.innerHTML = '<div class="alert alert-error">Por favor ingresa una CURP</div>';
+                return;
+            }
+
+            resultDiv.innerHTML = '<div class="loading">Consultando RENAPO...</div>';
+
+            try {
+                const response = await fetch('/consultar-renapo', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ curp })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    const datos = data.datos_oficiales;
+                    let html = `<div class="result-card success">
+                        <div class="result-header">
+                            <h3>✅ CURP Verificada con RENAPO</h3>
+                            <span class="badge badge-success">Oficial</span>
+                        </div>
+                        <div class="curp-display">${curp}</div>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">Nombre Completo:</span>
+                                <span class="info-value">${datos.nombre_completo || 'N/A'}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Fecha Nacimiento:</span>
+                                <span class="info-value">${datos.fecha_nacimiento || 'N/A'}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Sexo:</span>
+                                <span class="info-value">${datos.sexo || 'N/A'}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Entidad:</span>
+                                <span class="info-value">${datos.entidad || 'N/A'}</span>
+                            </div>
+                        </div>
+                        <small style="opacity: 0.7;">Fuente: ${datos.fuente || 'RENAPO'}</small>
+                    </div>`;
+                    resultDiv.innerHTML = html;
+                } else {
+                    resultDiv.innerHTML = `<div class="alert alert-warning">
+                        <h3>⚠️ API Externa No Configurada</h3>
+                        <p>${data.error}</p>
+                        <div class="config-steps">
+                            <h4>Para habilitar la consulta a RENAPO:</h4>
+                            <ol>
+                                <li>Regístrate en un proveedor de APIs (Apitude, Verificamex, Truora)</li>
+                                <li>Obtén tu API key</li>
+                                <li>Configura la variable de entorno <code>CURP_API_KEY</code></li>
+                                <li>Activa <code>API_CONFIG['enabled'] = True</code> en app.py</li>
+                            </ol>
+                        </div>
+                    </div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="alert alert-error">Error de conexión: ${error.message}</div>`;
+            }
+        }
+
+        async function generarCURP() {
+            const datos = {
+                apellido_paterno: document.getElementById('apellidoPaterno').value,
+                apellido_materno: document.getElementById('apellidoMaterno').value,
+                nombre: document.getElementById('nombre').value,
+                fecha_nacimiento: formatearFecha(document.getElementById('fechaNacimiento').value),
+                sexo: document.getElementById('sexo').value,
+                estado: document.getElementById('estado').value
+            };
+
+            const resultDiv = document.getElementById('resultadoGenerar');
+
+            if (!datos.apellido_paterno || !datos.apellido_materno || !datos.nombre || 
+                !datos.fecha_nacimiento || !datos.estado) {
+                resultDiv.innerHTML = '<div class="alert alert-error">Por favor completa todos los campos</div>';
+                return;
+            }
+
+            resultDiv.innerHTML = '<div class="loading">Generando CURP...</div>';
+
+            try {
+                const response = await fetch('/generar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(datos)
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `<div class="result-card success">
+                        <div class="result-header">
+                            <h3>✅ CURP Generada</h3>
+                            <span class="badge badge-info">Algorítmica</span>
+                        </div>
+                        <div class="curp-display generated">${data.curp}</div>
+                        <button class="btn btn-secondary" onclick="copiarAlPortapapeles('${data.curp}')">
+                            <span class="btn-icon">📋</span>
+                            Copiar al Portapapeles
+                        </button>
+                    </div>`;
+                } else {
+                    resultDiv.innerHTML = `<div class="alert alert-error">
+                        <h3>❌ Error</h3>
+                        <p>${data.error}</p>
+                    </div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="alert alert-error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function verCache() {
+            const cacheDiv = document.getElementById('cacheInfo');
+            cacheDiv.innerHTML = '<div class="loading">Cargando caché...</div>';
+            
+            try {
+                const response = await fetch('/cache');
+                const data = await response.json();
+                
+                actualizarCacheCount();
+                
+                let html = `<div class="result-card info">
+                    <div class="result-header">
+                        <h3>💾 CURPs en Memoria</h3>
+                        <span class="badge">${data.total} registros</span>
+                    </div>`;
+                
+                if (data.curps.length > 0) {
+                    html += '<div class="cache-list">';
+                    data.curps.forEach((curp, index) => {
+                        html += `<div class="cache-item">
+                            <span class="cache-number">${index + 1}</span>
+                            <span class="cache-curp">${curp}</span>
+                        </div>`;
+                    });
+                    html += '</div>';
+                } else {
+                    html += '<p class="empty-state">No hay CURPs almacenadas en caché</p>';
+                }
+                
+                html += '</div>';
+                cacheDiv.innerHTML = html;
+            } catch (error) {
+                cacheDiv.innerHTML = `<div class="alert alert-error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function limpiarCache() {
+            if (!confirm('¿Estás seguro de que deseas limpiar el caché?')) {
+                return;
+            }
+            
+            const cacheDiv = document.getElementById('cacheInfo');
+            
+            try {
+                const response = await fetch('/cache/clear', { method: 'POST' });
+                const data = await response.json();
+                
+                if (data.success) {
+                    cacheDiv.innerHTML = '<div class="alert alert-success">✅ Caché limpiada correctamente</div>';
+                    actualizarCacheCount();
+                }
+            } catch (error) {
+                cacheDiv.innerHTML = `<div class="alert alert-error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function actualizarCacheCount() {
+            try {
+                const response = await fetch('/cache');
+                const data = await response.json();
+                document.getElementById('totalCache').textContent = data.total;
+                document.getElementById('cacheCount').textContent = `${data.total} registros`;
+            } catch (error) {
+                console.error('Error al actualizar contador de caché:', error);
+            }
+        }
+
+        function copiarAlPortapapeles(texto) {
+            navigator.clipboard.writeText(texto).then(() => {
+                alert('CURP copiada al portapapeles');
+            });
+        }
+
+        function formatearFecha(fecha) {
+            if (!fecha) return '';
+            const [year, month, day] = fecha.split('-');
+            return `${day}/${month}/${year}`;
+        }
+
+        // Actualizar contadores al cargar
+        window.addEventListener('load', actualizarCacheCount);
+    </script>
+</body>
+</html>
